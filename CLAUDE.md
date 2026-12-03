@@ -85,8 +85,9 @@ Gladys : le rendu des fonctionnalités dans l'interface n'a pas été vu).
   intercepté par `com.nes.tvglobalkeyhandler` qui lance
   `net.oqee.androidtv/.ui.main.MainActivity`. Envoyé brut par Remote v2 (contourner `verify()`
   de la bibliothèque), il est rejeté côté Player (journal `TvRemote-native-uiBridge` :
-  « unknown keycode of 5122 »). La télécommande virtuelle (`virtual-remote`, vendor/product
-  0000) n'a que `Generic.kl` : aucun code standard ne mène à 5122. Par ADB, `input keyevent 5122` et
+  « unknown keycode of 5122 »). La télécommande virtuelle (`virtual-remote`, vendor et product
+  à zéro) n'a que `Generic.kl` : aucun code standard ne mène à 5122. Par ADB,
+  `input keyevent 5122` et
   `monkey -p net.oqee.androidtv -c android.intent.category.LEANBACK_LAUNCHER 1` ouvrent Free TV.
 - **Ne jamais envoyer OK à l'aveugle sur l'accueil** : la tuile en focus était une offre
   (Ligue 1+) qui a ouvert une demande d'abonnement.
