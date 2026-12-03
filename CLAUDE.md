@@ -80,6 +80,14 @@ Gladys : le rendu des fonctionnalités dans l'interface n'a pas été vu).
 - Free TV refuse tout lien (`oqee://`, `market://launch?id=net.oqee.androidtv`, le paquet nu,
   `intent:#Intent;package=…;end`) : `remoteError`, puis coupure de session. `https://oqee.tv`
   n'est pas refusé mais n'ouvre rien.
+- La touche **free** de la télécommande Bluetooth (« B16B », usage HID `0x0c000c`) devient
+  `KEYCODE_NES_SHORTCUT_08` = **5122** (`/vendor/usr/keylayout/Vendor_2d02_Product_2002.kl`),
+  intercepté par `com.nes.tvglobalkeyhandler` qui lance
+  `net.oqee.androidtv/.ui.main.MainActivity`. Envoyé brut par Remote v2 (contourner `verify()`
+  de la bibliothèque), il est rejeté côté Player : `TvRemote-native-uiBridge: Received an
+unknown keycode of 5122`. La télécommande virtuelle (`virtual-remote`, vendor/product 0000)
+  n'a que `Generic.kl` : aucun code standard ne mène à 5122. Par ADB, `input keyevent 5122` et
+  `monkey -p net.oqee.androidtv -c android.intent.category.LEANBACK_LAUNCHER 1` ouvrent Free TV.
 - **Ne jamais envoyer OK à l'aveugle sur l'accueil** : la tuile en focus était une offre
   (Ligue 1+) qui a ouvert une demande d'abonnement.
 - `KEYCODE_POWER` met en veille (`powered: false` en 1,5 s), puis le Player coupe la session

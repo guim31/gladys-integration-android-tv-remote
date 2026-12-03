@@ -73,6 +73,9 @@ number, guide, info and standby.
 - The TV keys act in **Free TV** (formerly OQEE), the TV app of Free: it has to be on screen.
 - Free TV opens no app link: it cannot be added to the launcher (`oqee://`,
   `market://launch?id=net.oqee.androidtv` and the package name are refused by the Player).
+- The **free** key of the remote, which opens Free TV, sends a code of the Player's own (5122).
+  The Player's Remote v2 service rejects it: this integration cannot send it. The **Android TV /
+  Fire TV (ADB)** integration can open Free TV by its package name, `net.oqee.androidtv`.
 - In standby the Player stops answering the network: during the test no session could be opened
   again, even after a Wake-on-LAN packet. Turn it back on with its remote.
 - The Player reports no volume level: the **Volume** feature has no state feedback.

@@ -79,6 +79,10 @@ chaîne par son numéro, guide, info et mise en veille.
   l'écran.
 - Free TV n'ouvre aucun lien d'application : elle ne peut pas être ajoutée au lanceur (`oqee://`,
   `market://launch?id=net.oqee.androidtv` et le nom de paquet sont refusés par le Player).
+- La touche **free** de la télécommande, qui ouvre Free TV, envoie un code propre au Player
+  (5122). Le protocole Remote v2 du Player le rejette : cette intégration ne peut pas l'envoyer.
+  L'intégration **Android TV / Fire TV (ADB)** peut ouvrir Free TV par son nom de paquet,
+  `net.oqee.androidtv`.
 - En veille, le Player ne répond plus sur le réseau : pendant le test, aucune session n'a pu être
   rouverte, même après un paquet Wake-on-LAN. Rallumez-le avec sa télécommande.
 - Le Player n'annonce aucun niveau de volume : la fonctionnalité **Volume** n'a pas de retour
