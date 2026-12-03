@@ -65,11 +65,32 @@ rafraîchissement des widgets quand la TV change d'état.
 - Le PIN porte un checksum dans ses deux premiers caractères : `sendCode()` renvoie `false` et
   tue la socket sur une faute de frappe, sans rien émettre ensuite.
 
+## Vérifié en réel : Freebox Player POP (03/12/2026)
+
+Premier test sur un vrai boîtier, avec `AndroidTVClient` lancé hors de Gladys (pas d'instance
+Gladys : le rendu des fonctionnalités dans l'interface n'a pas été vu).
+
+- Annoncé en mDNS `_androidtvremote2._tcp` (« Freebox Player POP »). Appairage par PIN normal.
+- À la connexion : `powered: true`, `volume` `{ level: 0, maximum: 0 }` (aucune échelle : le
+  volume de la TV passe par HDMI-CEC, `volumeMax` reste `null`), `current_app`
+  `net.oqee.androidtv` (OQEE, l'application TV de Free) ; `net.oqee.launcher` sur l'accueil.
+- Fonctionnent dans OQEE : `KEYCODE_CHANNEL_UP/DOWN`, `KEYCODE_LAST_CHANNEL`, `KEYCODE_INFO`,
+  `KEYCODE_GUIDE`, `KEYCODE_BACK`, et un chiffre (`setChannel(2)`). Depuis l'accueil, ni les
+  chiffres, ni chaîne +/–, ni retour, ni `KEYCODE_TV` ne ramènent OQEE.
+- OQEE refuse tout lien (`oqee://`, `market://launch?id=net.oqee.androidtv`, le paquet nu,
+  `intent:#Intent;package=…;end`) : `remoteError`, puis coupure de session. `https://oqee.tv`
+  n'est pas refusé mais n'ouvre rien.
+- **Ne jamais envoyer OK à l'aveugle sur l'accueil** : la tuile en focus était une offre
+  (Ligue 1+) qui a ouvert une demande d'abonnement.
+- `KEYCODE_POWER` met en veille (`powered: false` en 1,5 s), puis le Player coupe la session
+  ~10 s plus tard et ne répond plus (ni ping, ni 6466). Un magic packet ouvre le port 6466 après
+  14 à 35 s, mais aucune session TLS n'a abouti (délai de 15 s dépassé) : réveil non obtenu.
+
 ## Choix de conception non évidents
 
 - L'**adresse IP** est l'identifiant de la TV : `external_id` = `tv:192_168_1_50`
   (`sanitizeIpForExternalId`, construit par `tvDeviceExternalId()`), fonctionnalités
-  `:power`, `:volume`, `:mute`, `:app`, `:key:<nom>`. Changer la correspondance casserait les
+  `:power`, `:volume`, `:mute`, `:channel`, `:app`, `:key:<nom>`. Changer la correspondance casserait les
   appareils existants. `findTvByExternalId()` fait le chemin inverse pour les champs et réglages
   `source: "devices"`.
 - Les certificats TLS vivent dans la configuration (`tvs[]`, écrite par `setConfig()` après le

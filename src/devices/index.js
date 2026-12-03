@@ -1,6 +1,7 @@
 import { logger } from '@gladysassistant/integration-sdk';
 import { resolveApps } from './apps.js';
 import { normalizeMac } from '../config.js';
+import { CHANNEL_MAX } from '../remote/android-tv-client.js';
 
 /**
  * Remote keys exposed as Gladys features.
@@ -27,6 +28,13 @@ export const REMOTE_KEYS = [
   { key: 'next', name: 'Next', type: 'next' },
   { key: 'rewind', name: 'Rewind', type: 'rewind' },
   { key: 'fast_forward', name: 'Fast forward', type: 'forward' },
+  // Live TV keys: the TV app of a set-top box (Freebox Player POP...) or the
+  // tuner of a TV. Elsewhere the TV ignores them.
+  { key: 'channel_up', name: 'Channel up', type: 'channel-up' },
+  { key: 'channel_down', name: 'Channel down', type: 'channel-down' },
+  { key: 'last_channel', name: 'Previous channel', type: 'channel-previous' },
+  { key: 'guide', name: 'Guide', type: 'guide' },
+  { key: 'info', name: 'Info', type: 'info' },
 ];
 
 /**
@@ -46,7 +54,7 @@ export function sanitizeIpForExternalId(ip) {
  * Build the external_id of the Gladys device of a TV.
  *
  * Every feature of the device is `${deviceExternalId}:<suffix>` (`:power`,
- * `:volume`, `:mute`, `:app`, `:key:<name>`): the widgets bind their tiles to
+ * `:volume`, `:mute`, `:channel`, `:app`, `:key:<name>`): the widgets bind their tiles to
  * these very ids, so they are built here and nowhere else.
  *
  * @param {Object} gladys Gladys integration SDK instance.
@@ -140,6 +148,20 @@ export function buildAndroidTVDevice(gladys, tvConfig, enableAppShortcuts = true
       has_feedback: false,
       keep_history: false,
     })),
+    {
+      // Typed as digit keys (setChannel()). No feedback: the TV never reports
+      // its channel, Gladys keeps the last number asked for.
+      name: 'Channel',
+      external_id: `${deviceExternalId}:channel`,
+      selector: `${deviceExternalId}:channel`,
+      category: 'television',
+      type: 'channel',
+      min: 0,
+      max: CHANNEL_MAX,
+      read_only: false,
+      has_feedback: false,
+      keep_history: false,
+    },
   ];
 
   if (enableAppShortcuts) {
