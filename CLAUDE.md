@@ -73,11 +73,11 @@ Gladys : le rendu des fonctionnalités dans l'interface n'a pas été vu).
 - Annoncé en mDNS `_androidtvremote2._tcp` (« Freebox Player POP »). Appairage par PIN normal.
 - À la connexion : `powered: true`, `volume` `{ level: 0, maximum: 0 }` (aucune échelle : le
   volume de la TV passe par HDMI-CEC, `volumeMax` reste `null`), `current_app`
-  `net.oqee.androidtv` (OQEE, l'application TV de Free) ; `net.oqee.launcher` sur l'accueil.
-- Fonctionnent dans OQEE : `KEYCODE_CHANNEL_UP/DOWN`, `KEYCODE_LAST_CHANNEL`, `KEYCODE_INFO`,
+  `net.oqee.androidtv` (Free TV, l'application TV de Free, anciennement OQEE : le paquet a gardé son nom) ; `net.oqee.launcher` sur l'accueil.
+- Fonctionnent dans Free TV : `KEYCODE_CHANNEL_UP/DOWN`, `KEYCODE_LAST_CHANNEL`, `KEYCODE_INFO`,
   `KEYCODE_GUIDE`, `KEYCODE_BACK`, et un chiffre (`setChannel(2)`). Depuis l'accueil, ni les
-  chiffres, ni chaîne +/–, ni retour, ni `KEYCODE_TV` ne ramènent OQEE.
-- OQEE refuse tout lien (`oqee://`, `market://launch?id=net.oqee.androidtv`, le paquet nu,
+  chiffres, ni chaîne +/–, ni retour, ni `KEYCODE_TV` ne ramènent Free TV.
+- Free TV refuse tout lien (`oqee://`, `market://launch?id=net.oqee.androidtv`, le paquet nu,
   `intent:#Intent;package=…;end`) : `remoteError`, puis coupure de session. `https://oqee.tv`
   n'est pas refusé mais n'ouvre rien.
 - **Ne jamais envoyer OK à l'aveugle sur l'accueil** : la tuile en focus était une offre

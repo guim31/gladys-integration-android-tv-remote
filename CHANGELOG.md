@@ -9,7 +9,7 @@ versions are described in their GitHub release notes.
 
 - Live TV keys: channel up, channel down, previous channel, guide and info, and a
   **Channel** feature that tunes a channel by its number (digit keys typed in a
-  row). Checked on a Freebox Player POP (OQEE). Existing TVs get them through a
+  row). Checked on a Freebox Player POP (Free TV). Existing TVs get them through a
   new device scan, then **Update**.
 
 ### Changed

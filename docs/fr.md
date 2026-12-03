@@ -75,9 +75,9 @@ montrent le dernier état remonté par la TV et se rafraîchissent dès qu'elle 
 Vérifié sur un Freebox Player POP : appairage, chaîne suivante et précédente, dernière chaîne,
 chaîne par son numéro, guide, info et mise en veille.
 
-- Les touches de télévision agissent dans **OQEE**, l'application TV de Free : elle doit être à
+- Les touches de télévision agissent dans **Free TV** (anciennement OQEE), l'application TV de Free : elle doit être à
   l'écran.
-- OQEE n'ouvre aucun lien d'application : elle ne peut pas être ajoutée au lanceur (`oqee://`,
+- Free TV n'ouvre aucun lien d'application : elle ne peut pas être ajoutée au lanceur (`oqee://`,
   `market://launch?id=net.oqee.androidtv` et le nom de paquet sont refusés par le Player).
 - En veille, le Player ne répond plus sur le réseau : pendant le test, aucune session n'a pu être
   rouverte, même après un paquet Wake-on-LAN. Rallumez-le avec sa télécommande.

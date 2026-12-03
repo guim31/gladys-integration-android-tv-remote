@@ -70,8 +70,8 @@ refresh as soon as it reports a change.
 Checked on a Freebox Player POP: pairing, channel up and down, previous channel, channel by
 number, guide, info and standby.
 
-- The TV keys act in **OQEE**, the TV app of Free: it has to be on screen.
-- OQEE opens no app link: it cannot be added to the launcher (`oqee://`,
+- The TV keys act in **Free TV** (formerly OQEE), the TV app of Free: it has to be on screen.
+- Free TV opens no app link: it cannot be added to the launcher (`oqee://`,
   `market://launch?id=net.oqee.androidtv` and the package name are refused by the Player).
 - In standby the Player stops answering the network: during the test no session could be opened
   again, even after a Wake-on-LAN packet. Turn it back on with its remote.
