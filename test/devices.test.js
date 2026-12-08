@@ -93,6 +93,32 @@ test('buildAndroidTVDevice - should expose every remote key', () => {
   });
 });
 
+test('buildAndroidTVDevice - should expose the live TV keys and the channel number', () => {
+  const device = buildAndroidTVDevice(mockGladys, pairedTv, false);
+  const typeOf = (suffix) => device.features.find((f) => f.external_id.endsWith(suffix))?.type;
+
+  assert.equal(typeOf(':key:channel_up'), 'channel-up');
+  assert.equal(typeOf(':key:channel_down'), 'channel-down');
+  assert.equal(typeOf(':key:last_channel'), 'channel-previous');
+  assert.equal(typeOf(':key:guide'), 'guide');
+  assert.equal(typeOf(':key:info'), 'info');
+
+  const channel = device.features.find((f) => f.external_id.endsWith(':channel'));
+  assert.equal(channel.category, 'television');
+  assert.equal(channel.type, 'channel');
+  assert.equal(channel.min, 0);
+  assert.equal(channel.max, 9999);
+  assert.equal(channel.read_only, false);
+  // The TV never reports its channel: Gladys keeps the number asked for.
+  assert.equal(channel.has_feedback, false);
+});
+
+test('buildAndroidTVDevice - feature names must be unique', () => {
+  const device = buildAndroidTVDevice(mockGladys, pairedTv, true);
+  const names = device.features.map((f) => f.name);
+  assert.equal(new Set(names).size, names.length);
+});
+
 test('buildAndroidTVDevice - should omit the application select when disabled', () => {
   const device = buildAndroidTVDevice(mockGladys, { ip: '192.168.1.50' }, false);
   assert.equal(

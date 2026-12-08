@@ -65,11 +65,41 @@ rafraîchissement des widgets quand la TV change d'état.
 - Le PIN porte un checksum dans ses deux premiers caractères : `sendCode()` renvoie `false` et
   tue la socket sur une faute de frappe, sans rien émettre ensuite.
 
+## Vérifié en réel : Freebox Player POP (03/12/2026)
+
+Premier test sur un vrai boîtier, avec `AndroidTVClient` lancé hors de Gladys (pas d'instance
+Gladys : le rendu des fonctionnalités dans l'interface n'a pas été vu).
+
+- Annoncé en mDNS `_androidtvremote2._tcp` (« Freebox Player POP »). Appairage par PIN normal.
+- À la connexion : `powered: true`, `volume` `{ level: 0, maximum: 0 }` (aucune échelle : le
+  volume de la TV passe par HDMI-CEC, `volumeMax` reste `null`), `current_app`
+  `net.oqee.androidtv` (Free TV, l'application TV de Free, anciennement OQEE : le paquet a gardé son nom) ; `net.oqee.launcher` sur l'accueil.
+- Fonctionnent dans Free TV : `KEYCODE_CHANNEL_UP/DOWN`, `KEYCODE_LAST_CHANNEL`, `KEYCODE_INFO`,
+  `KEYCODE_GUIDE`, `KEYCODE_BACK`, et un chiffre (`setChannel(2)`). Depuis l'accueil, ni les
+  chiffres, ni chaîne +/–, ni retour, ni `KEYCODE_TV` ne ramènent Free TV.
+- Free TV refuse tout lien (`oqee://`, `market://launch?id=net.oqee.androidtv`, le paquet nu,
+  `intent:#Intent;package=…;end`) : `remoteError`, puis coupure de session. `https://oqee.tv`
+  n'est pas refusé mais n'ouvre rien.
+- La touche **free** de la télécommande Bluetooth (« B16B », usage HID `0x0c000c`) devient
+  `KEYCODE_NES_SHORTCUT_08` = **5122** (`/vendor/usr/keylayout/Vendor_2d02_Product_2002.kl`),
+  intercepté par `com.nes.tvglobalkeyhandler` qui lance
+  `net.oqee.androidtv/.ui.main.MainActivity`. Envoyé brut par Remote v2 (contourner `verify()`
+  de la bibliothèque), il est rejeté côté Player (journal `TvRemote-native-uiBridge` :
+  « unknown keycode of 5122 »). La télécommande virtuelle (`virtual-remote`, vendor et product
+  à zéro) n'a que `Generic.kl` : aucun code standard ne mène à 5122. Par ADB,
+  `input keyevent 5122` et
+  `monkey -p net.oqee.androidtv -c android.intent.category.LEANBACK_LAUNCHER 1` ouvrent Free TV.
+- **Ne jamais envoyer OK à l'aveugle sur l'accueil** : la tuile en focus était une offre
+  (Ligue 1+) qui a ouvert une demande d'abonnement.
+- `KEYCODE_POWER` met en veille (`powered: false` en 1,5 s), puis le Player coupe la session
+  ~10 s plus tard et ne répond plus (ni ping, ni 6466). Un magic packet ouvre le port 6466 après
+  14 à 35 s, mais aucune session TLS n'a abouti (délai de 15 s dépassé) : réveil non obtenu.
+
 ## Choix de conception non évidents
 
 - L'**adresse IP** est l'identifiant de la TV : `external_id` = `tv:192_168_1_50`
   (`sanitizeIpForExternalId`, construit par `tvDeviceExternalId()`), fonctionnalités
-  `:power`, `:volume`, `:mute`, `:app`, `:key:<nom>`. Changer la correspondance casserait les
+  `:power`, `:volume`, `:mute`, `:channel`, `:app`, `:key:<nom>`. Changer la correspondance casserait les
   appareils existants. `findTvByExternalId()` fait le chemin inverse pour les champs et réglages
   `source: "devices"`.
 - Les certificats TLS vivent dans la configuration (`tvs[]`, écrite par `setConfig()` après le

@@ -12,6 +12,9 @@ For every paired TV, a Gladys device with:
 - **Volume** (percent) and **Mute**, followed in real time.
 - The **navigation** keys (up, down, left, right, OK, back, home, menu) and the **playback** keys
   (play, pause, stop, previous, next, fast forward, rewind).
+- The **TV** keys (channel up, channel down, previous channel, guide, info) and a **Channel**
+  feature that tunes a channel by its number, typed digit by digit as on the remote. They act in
+  the live TV app on screen.
 - An **Application** select to launch YouTube, Netflix, Prime Video, Disney+, Spotify, Plex,
   Twitch, Crunchyroll, YouTube Music, Apple TV, Arte, Molotov or myCANAL, and your own
   applications. The foreground app shows there.
@@ -60,6 +63,22 @@ refresh as soon as it reports a change.
 - An **application the TV does not have** is refused by the TV, which drops the connection on the
   way: hide it ("Applications to hide") or fix its link ("Custom applications").
 - "The TV refused the pairing": the TV revoked the certificate, pair it again.
+- A TV added before the TV keys gets them through a new device scan, then **Update** on the TV.
+
+## Freebox Player POP
+
+Checked on a Freebox Player POP: pairing, channel up and down, previous channel, channel by
+number, guide, info and standby.
+
+- The TV keys act in **Free TV** (formerly OQEE), the TV app of Free: it has to be on screen.
+- Free TV opens no app link: it cannot be added to the launcher (`oqee://`,
+  `market://launch?id=net.oqee.androidtv` and the package name are refused by the Player).
+- The **free** key of the remote, which opens Free TV, sends a code of the Player's own (5122).
+  The Player's Remote v2 service rejects it: this integration cannot send it. The **Android TV /
+  Fire TV (ADB)** integration can open Free TV by its package name, `net.oqee.androidtv`.
+- In standby the Player stops answering the network: during the test no session could be opened
+  again, even after a Wake-on-LAN packet. Turn it back on with its remote.
+- The Player reports no volume level: the **Volume** feature has no state feedback.
 
 ## Limits
 

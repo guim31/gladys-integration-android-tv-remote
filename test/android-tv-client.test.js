@@ -110,6 +110,34 @@ test('AndroidTVClient - setVolumeLevel should fall back to one step without feed
   assert.deepEqual(sent, ['volume_up']);
 });
 
+test('AndroidTVClient - setChannel should type the digits of the number, in order', async () => {
+  const client = new AndroidTVClient({ tv_ip: '192.168.1.50', certificate_key: 'K', certificate_cert: 'C' });
+  const codes = [];
+  client.isConnected = true;
+  client.remote = { sendKey: (code) => codes.push(code) };
+
+  await client.setChannel(105);
+  // KEYCODE_1, KEYCODE_0, KEYCODE_5 (android.view.KeyEvent: KEYCODE_0 is 7).
+  assert.deepEqual(codes, [8, 7, 12]);
+
+  codes.length = 0;
+  await client.setChannel('0');
+  assert.deepEqual(codes, [7]);
+});
+
+test('AndroidTVClient - setChannel should refuse what is not a channel number', async () => {
+  const { client, sent } = createConnectedClient();
+  for (const value of [-1, 1.5, 10000, Number.NaN, 'abc', '']) {
+    await assert.rejects(() => client.setChannel(value), /Invalid channel number/);
+  }
+  assert.deepEqual(sent, []);
+});
+
+test('AndroidTVClient - setChannel should be refused when disconnected', async () => {
+  const client = new AndroidTVClient({ tv_ip: '192.168.1.50' });
+  await assert.rejects(() => client.setChannel(2), /not connected/);
+});
+
 test('AndroidTVClient - disconnect should be safe without any session', () => {
   const client = new AndroidTVClient({ tv_ip: '192.168.1.50' });
   client.disconnect();

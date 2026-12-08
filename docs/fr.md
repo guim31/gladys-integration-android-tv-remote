@@ -13,6 +13,9 @@ Pour chaque TV appairée, un appareil Gladys avec :
 - **Volume** (en %) et **Sourdine**, suivis en temps réel.
 - Les touches de **navigation** (haut, bas, gauche, droite, OK, retour, accueil, menu) et de
   **lecture** (lecture, pause, stop, précédent, suivant, avancer, reculer).
+- Les touches de **télévision** (chaîne suivante, chaîne précédente, dernière chaîne, guide,
+  info) et une fonctionnalité **Chaîne** qui met une chaîne par son numéro, tapé chiffre par
+  chiffre comme sur la télécommande. Elles agissent dans l'application de TV en direct à l'écran.
 - Un sélecteur **Application** pour lancer YouTube, Netflix, Prime Video, Disney+, Spotify, Plex,
   Twitch, Crunchyroll, YouTube Music, Apple TV, Arte, Molotov ou myCANAL, et vos propres
   applications. L'application au premier plan y est affichée.
@@ -64,6 +67,26 @@ montrent le dernier état remonté par la TV et se rafraîchissent dès qu'elle 
 - Une **application absente de la TV** est refusée par la TV, qui coupe la connexion au passage :
   masquez-la (« Applications à masquer ») ou corrigez son lien (« Applications personnalisées »).
 - « The TV refused the pairing » : la TV a révoqué le certificat, refaites l'appairage.
+- Une TV ajoutée avant les touches de télévision les obtient par une nouvelle recherche d'appareils,
+  puis **Mettre à jour** sur la TV.
+
+## Freebox Player POP
+
+Vérifié sur un Freebox Player POP : appairage, chaîne suivante et précédente, dernière chaîne,
+chaîne par son numéro, guide, info et mise en veille.
+
+- Les touches de télévision agissent dans **Free TV** (anciennement OQEE), l'application TV de Free : elle doit être à
+  l'écran.
+- Free TV n'ouvre aucun lien d'application : elle ne peut pas être ajoutée au lanceur (`oqee://`,
+  `market://launch?id=net.oqee.androidtv` et le nom de paquet sont refusés par le Player).
+- La touche **free** de la télécommande, qui ouvre Free TV, envoie un code propre au Player
+  (5122). Le protocole Remote v2 du Player le rejette : cette intégration ne peut pas l'envoyer.
+  L'intégration **Android TV / Fire TV (ADB)** peut ouvrir Free TV par son nom de paquet,
+  `net.oqee.androidtv`.
+- En veille, le Player ne répond plus sur le réseau : pendant le test, aucune session n'a pu être
+  rouverte, même après un paquet Wake-on-LAN. Rallumez-le avec sa télécommande.
+- Le Player n'annonce aucun niveau de volume : la fonctionnalité **Volume** n'a pas de retour
+  d'état.
 
 ## Limites
 

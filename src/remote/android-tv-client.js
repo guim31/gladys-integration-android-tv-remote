@@ -10,6 +10,9 @@ const { AndroidRemote, RemoteKeyCode, RemoteDirection } = AndroidRemotePkg;
 const PAIRING_TIMEOUT_MS = 25000;
 const CONNECT_TIMEOUT_MS = 15000;
 const VOLUME_STEP_DELAY_MS = 40;
+// Pause between the digits of a channel number. The live TV app collects the
+// digits typed in a row, then switches once no other digit comes.
+const CHANNEL_DIGIT_DELAY_MS = 150;
 // Time left to the TV to refuse an app launch. A launch that succeeds is
 // never acked, but a TV that cannot open the link answers with a
 // remoteError within a few hundred milliseconds.
@@ -56,7 +59,18 @@ export const KEY_MAPPING = {
   rewind: RemoteKeyCode.KEYCODE_MEDIA_REWIND,
   fast_forward: RemoteKeyCode.KEYCODE_MEDIA_FAST_FORWARD,
   menu: RemoteKeyCode.KEYCODE_MENU,
+  channel_up: RemoteKeyCode.KEYCODE_CHANNEL_UP,
+  channel_down: RemoteKeyCode.KEYCODE_CHANNEL_DOWN,
+  last_channel: RemoteKeyCode.KEYCODE_LAST_CHANNEL,
+  guide: RemoteKeyCode.KEYCODE_GUIDE,
+  info: RemoteKeyCode.KEYCODE_INFO,
 };
+
+/**
+ * Highest channel number accepted by setChannel(): four digits, the longest
+ * number a live TV app waits for before switching.
+ */
+export const CHANNEL_MAX = 9999;
 
 export class AndroidTVClient {
   constructor(config = {}) {
@@ -452,6 +466,36 @@ export class AndroidTVClient {
     for (let i = 0; i < steps; i += 1) {
       await this.sendKey(key);
       await delay(VOLUME_STEP_DELAY_MS);
+    }
+  }
+
+  /**
+   * Switch the live TV app to a channel, by typing its number.
+   *
+   * The Remote v2 protocol has no channel command: the digit keys are sent one
+   * after the other, as on the physical remote, and the app on screen switches
+   * once the number is complete. Nothing happens outside a live TV app.
+   *
+   * @param {number} channel Channel number, 0 to CHANNEL_MAX.
+   * @returns {Promise<void>} Resolves once every digit has been sent.
+   */
+  async setChannel(channel) {
+    this._assertConnected();
+
+    // Digits only: Number() would read an empty string as channel 0.
+    const text = String(channel ?? '').trim();
+    const number = /^\d+$/.test(text) ? Number(text) : Number.NaN;
+    if (!(number <= CHANNEL_MAX)) {
+      throw new Error(`Invalid channel number "${channel}": expected a whole number from 0 to ${CHANNEL_MAX}.`);
+    }
+
+    logger.debug(`[AndroidTV] Typing channel ${number} on ${this.ip}.`);
+    const digits = String(number).split('');
+    for (let i = 0; i < digits.length; i += 1) {
+      if (i > 0) {
+        await delay(CHANNEL_DIGIT_DELAY_MS);
+      }
+      await this.sendKey(`KEYCODE_${digits[i]}`);
     }
   }
 

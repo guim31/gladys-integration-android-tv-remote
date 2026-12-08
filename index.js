@@ -86,7 +86,13 @@ gladys.onSetValue(async (device, feature, value) => {
     return;
   }
 
-  // 2. Application select: the value is the app id chosen in the dropdown.
+  // 2. Channel number, typed as digit keys.
+  if (extId.endsWith(':channel')) {
+    await tvClient.setChannel(Number(value));
+    return;
+  }
+
+  // 3. Application select: the value is the app id chosen in the dropdown.
   // The `:app:<id>` form is the per-app button of v1.0 devices, kept working
   // until their owners re-scan.
   if (extId.endsWith(':app') || extId.includes(':app:')) {
@@ -99,13 +105,13 @@ gladys.onSetValue(async (device, feature, value) => {
     return;
   }
 
-  // 3. Volume control
+  // 4. Volume control
   if (extId.endsWith(':volume')) {
     await tvClient.setVolumeLevel(Number(value));
     return;
   }
 
-  // 4. Mute switch. Same as power: the state published in Gladys comes from
+  // 5. Mute switch. Same as power: the state published in Gladys comes from
   // the volume report of the TV, not from the request.
   if (extId.endsWith(':mute')) {
     await tvClient.setMute(Number(value) > 0);
